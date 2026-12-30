@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Harshita makes stuff</title>
+<meta name="claude:search" content="A one-screen portfolio website built around a retro 3D television. Scroll or use the bottom menu and the TV spins once, comes forward and rebuilds itself for each project, with new fonts and colours. Play small games on its screen: catch a sneeze, fix a broken online shop, solve a tiny murder puzzle. A highlighted button opens the All Projects page, and a contact form invites people to join in.">
+<meta name="description" content="Harshita makes stuff: a sneeze shield, a game about breaking production, a notepad for murder puzzles, and a finder of unstudied gaps. Play with all of it on one television.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='5' width='30' height='23' rx='6' fill='%23f95f35'/%3E%3Crect x='5' y='9' width='17' height='15' rx='3' fill='%23fff1d8'/%3E%3Ccircle cx='26.5' cy='13' r='2' fill='%23fff1d8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=Instrument+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;600;800&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Abril+Fatface&family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Rozha+One&family=Mukta:wght@400;600;700&family=Bree+Serif&family=Hind:wght@400;600&display=swap">
+<link rel="stylesheet" href="js/base.css">
+<link rel="stylesheet" href="js/skins.css">
+<style>
+/* the site's own face. .own is for pages without a look: they keep it while a project's look is on the rest */
+:root, .own { font-family: var(--body); --body: "Instrument Sans", system-ui, sans-serif; --size: clamp(25px, 2.15cqw, 36px); --face: "Krona One", "Arial Black", sans-serif; --weight: 400; --lead: 1.16; --track: -.035em; --r: 12px;
+  --nav: 600 15px/1.2 "Instrument Sans", system-ui, sans-serif; --bar: #201614; --bar-r: 20px; --key: #3a2b27; --key-r: 14px; --key-ink: #fff6ea; --key-edge: #150d0b; --on: #ffd23f; --on-ink: #201614; --on-edge: #c99a12; --call: #ef3f2f; --call-ink: #fff; --call-edge: #9d1c12;
+  --mark: #ffd84f; --mark-over: #fff0c4; --mark-edge: #b8730a; --mark-ink: #2a0f08; }
+.step[data-skin] { --size: clamp(33px, 3.1cqw, 52px); }
+html, body { background: var(--bg, #f95f35); }
+body { --paper: var(--bg); }
+body:not([data-skin]), .step:not([data-skin]) { --main: var(--ink); --on-main: var(--bg); }
+#big { position: absolute; inset: 0; overflow: hidden; white-space: nowrap; user-select: none; }
+#big .word { position: absolute; left: 3cqw; top: var(--big-top, 2cqh); font: var(--big-weight, var(--weight)) var(--fit, 17cqw)/1 var(--face); letter-spacing: var(--big-track, -.03em); }
+#big .mid { left: 0; right: 16cqw; top: 2cqh; text-align: center; letter-spacing: -.075em; }
+#big .face { display: inline-block; } #big .face b { margin: 0; } #big .face::after { content: none; }
+#copy { position: absolute; left: 4cqw; bottom: 122px; width: min(400px, 27.5cqw); height: 0; }
+.step { inset: auto auto 0 0; }
+.hint { font-weight: 700; } .step .hint { margin-top: .55em; }
+.step .acts { margin-top: 18px; }
+.line { min-height: 48px; padding: 0 20px; border: 2px solid currentColor; border-radius: var(--r); background: none; font-weight: 700; } .line:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* the demo's buttons, for people who don't use a mouse. They show up as soon as one has the focus. */
+#keys { position: absolute; z-index: 3; left: 4cqw; top: 20px; max-width: 50cqw; padding: 12px; border-radius: 12px; background: #fff; color: #14110f; --ink: #14110f; --paper: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / .35); }
+#keys:not(:focus-within) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; }
+#paint { position: absolute; right: 2.4cqw; bottom: 24px; display: flex; gap: 5px; padding: 0; border: 0; margin: 0; }
+#paint legend { padding: 0 0 5px; font: 600 14px/1.2 var(--body); }
+#paint button { width: 30px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: min(var(--key-r), 9px); background: var(--c); }
+#paint button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--bg); }
+/* The menu sits in the middle. With more tabs it first packs closer, and then slides, with the open tab in view (Kit.nav). */
+nav { --side: calc(2.4cqw + 192px); position: absolute; inset: auto var(--side) 22px; display: flex; justify-content: center; pointer-events: none; }
+nav[data-pack="1"], nav[data-pack="2"] { left: 2.4cqw; }
+.bar { pointer-events: auto; display: flex; gap: 4px; max-width: 100%; padding: 7px; overflow: auto hidden; scrollbar-width: none; border-radius: var(--bar-r); background: var(--bar); color: var(--key-ink); font: var(--nav); box-shadow: 0 0 0 1px rgb(0 0 0 / .14), 0 16px 36px rgb(0 0 0 / .22); }
+.bar button { flex: none; min-height: 48px; padding: 0 var(--pad, 17px); border: 0; border-radius: var(--key-r); background: var(--key); color: inherit; font: var(--nav); box-shadow: inset 0 -4px 0 var(--key-edge); }
+nav[data-pack="1"] button, nav[data-pack="2"] button { padding: 0 11px; }
+nav[data-pack="2"] .bar { -webkit-mask: linear-gradient(90deg, transparent, #000 var(--l, 0px) calc(100% - var(--r-fade, 0px)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--l, 0px) calc(100% - var(--r-fade, 0px)), transparent); }
+.bar button:hover { filter: brightness(1.12) contrast(.94); }
+.bar [aria-current] { background: var(--on); color: var(--on-ink); box-shadow: inset 0 3px 0 var(--on-edge); }
+/* All Projects isn't a stop in the story, so it sits apart: two words run over with a highlighter, as a button.
+   Drawn right here in the page. Each project brings its own ink and its own letters. */
+#tag { position: absolute; z-index: 2; right: 1.7cqw; top: 14px; width: 244px; display: grid; place-items: center; color: var(--mark-ink); text-decoration: none; transform: rotate(-3deg); transition: transform .16s, filter .16s; filter: drop-shadow(0 4px 0 var(--mark-edge)) drop-shadow(0 11px 10px rgb(0 0 0 / .34)); }
+#tag svg { grid-area: 1 / 1; width: 100%; overflow: visible; isolation: isolate; fill: var(--mark); stroke: var(--mark); stroke-width: 6; stroke-linejoin: round; }
+#tag .over { fill: var(--mark-over); stroke: var(--mark-over); } #tag .over path { mix-blend-mode: multiply; }
+#tag .dry { mix-blend-mode: normal; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .38; }
+#tag span { grid-area: 1 / 1; position: relative; white-space: nowrap; font: var(--weight) var(--mark-size, 23px)/1 var(--face); letter-spacing: var(--mark-track, -.03em); }
+#tag:hover { transform: rotate(-1deg) translateY(-4px) scale(1.05); filter: drop-shadow(0 7px 0 var(--mark-edge)) drop-shadow(0 18px 14px rgb(0 0 0 / .34)); }
+#tag:active { transform: rotate(-2deg) translateY(3px); filter: drop-shadow(0 1px 0 var(--mark-edge)) drop-shadow(0 3px 4px rgb(0 0 0 / .4)); transition-duration: .05s; }
+#tag:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; border-radius: 16px; }
+/* each project prints its own paper behind the TV: --wallpaper in skins.css */
+#room::before { content: ""; position: absolute; inset: 0; background: var(--wallpaper, none); }
+@container room (max-height: 660px) { #copy { bottom: 92px; } nav { bottom: 10px; } #paint { bottom: 12px; } .step p { font-size: 15.5px; } }
+</style>
+</head>
+<body>
+<div id="room">
+  <div id="big" aria-hidden="true"></div>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <main id="copy"></main>
+  <div class="keys" id="keys" role="group" aria-label="Play the demo"></div>
+  <a id="tag" href="all-projects.html"><svg viewBox="0 0 252 116" aria-hidden="true"><g class="base"><path d="M7 80Q30 39 67 10L101 30Q64 59 41 100Z"/><path d="M67 10Q64 48 53 86L87 106Q98 68 101 30Z"/><path d="M53 86Q82 41 125 8L159 28Q116 61 87 106Z"/><path d="M125 8Q121 48 109 88L143 108Q155 68 159 28Z"/><path d="M109 88Q138 43 181 10L215 30Q172 63 143 108Z"/><path d="M181 10Q179 47 169 84L203 104Q213 67 215 30Z"/><path d="M169 84Q181 48 207 24L241 44Q215 68 203 104Z"/></g><g class="over"><path d="M7 80Q30 39 67 10L101 30Q64 59 41 100Z"/><path d="M67 10Q64 48 53 86L87 106Q98 68 101 30Z"/><path d="M53 86Q82 41 125 8L159 28Q116 61 87 106Z"/><path d="M125 8Q121 48 109 88L143 108Q155 68 159 28Z"/><path d="M109 88Q138 43 181 10L215 30Q172 63 143 108Z"/><path d="M181 10Q179 47 169 84L203 104Q213 67 215 30Z"/><path d="M169 84Q181 48 207 24L241 44Q215 68 203 104Z"/></g><path class="dry" d="M14.65 84.5Q37.65 43.5 74.65 14.5M26.55 91.5Q49.55 50.5 86.55 21.5M34.54 96.2Q57.54 55.2 94.54 26.2M60.65 90.5Q89.65 45.5 132.7 12.5M72.55 97.5Q101.5 52.5 144.6 19.5M80.54 102.2Q109.5 57.2 152.5 24.2M116.7 92.5Q145.7 47.5 188.7 14.5M128.6 99.5Q157.6 54.5 200.6 21.5M136.5 104.2Q165.5 59.2 208.5 26.2M176.7 88.5Q188.7 52.5 214.7 28.5M188.6 95.5Q200.6 59.5 226.6 35.5M196.5 100.2Q208.5 64.2 234.5 40.2"/></svg><span>All Projects</span></a>
+  <nav aria-label="Story"><div class="bar" id="bar"></div></nav>
+  <fieldset id="paint"><legend>Paint the TV</legend></fieldset>
+</div>
+<p id="fail">This page needs WebGL, and this browser has it switched off. <a href="all-projects.html">See all projects instead</a></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="content.js"></script>
+<script src="js/room.js"></script>
+<script src="js/demos.js"></script>
+<script src="js/games/sneeze.js"></script>
+<script src="js/games/oncall.js"></script>
+<script src="js/games/murdoku.js"></script>
+<script src="js/games/gap.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
